@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> Crown your home</title>
+<link rel="stylesheet" href="products.css">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+ </head>
+<body>
+
+    <header class="header">
+        <nav>
+            <div class="flex items-center gap-4">
+                <svg class="h-6 w-6 text-primary" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M44 4H30.6666V17.3334H17.3334V30.6666H4V44H44V4Z" fill="currentColor"></path>
+                </svg>
+                <h1 class="text-xl font-bold tracking-tight">ColourPro</h1>
+            </div>
+
+<ul class="nav-links" id="navLinks">
+    <li><a href="pyc.html">PICK YOUR COLOUR</a></li>
+    <li><a href="index.html"> HOME</a></li>
+    <li><a href="products.html" class="active">Products</a></li>
+   
+    
+</ul>
+<div class="nav-spacer"></div>
+
+<button class="hamburger" id="hamburger" onclick="toggleMenu()">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    </nav>
+    </header>
+
+ <div class="container">
+    <h1>Select a color</h1>
+    <p class="subtitle"> Find the perfect colour for your home</p>
+
+    <div class="search-box">
+        <input type="text" placeholder="Search by color" id="searchInput">
+    </div>
+<div class="color-grid" id="colorGrid"></div>
+    <div class="pagination" id="pagination"></div>
+
+ </div>   
+<div class="copied-toast" id="toast">Color code copied!</div>
+<script src="navbar.js" defer></script>
+<script src="colours.js" defer></script>
+
+
+
+
+
+
+</body>
