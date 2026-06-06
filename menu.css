@@ -59,6 +59,109 @@
             color: #2563eb;
         }
 
+.pic-colour{
+  overflow: hidden;;
+  position: relative;
+  width: 100%;
+}
+.pic-image{
+  width: 100%;
+  aspect-ratio: 1 / 1;           /* aspect-square */
+  background-size: cover;         /* bg-cover */
+  background-position: center;    /* bg-center */
+  border-radius: 0.75rem;         /* rounded-xl */
+
+}
+
+.pic-text{
+  font-size: 15px;
+  color: rgb(107, 114, 128);
+}
+
+.tab-wrapper {
+ border-bottom: 1px solid ;
+ margin-bottom: 2rem;
+ gap: 2rem;
+ overflow-x: auto;
+ -webkit-overflow-scrolling: touch;
+ scrollbar-width: none;
+}
+.tab-wrapper::-webkit-scrollbar {
+  display: none;
+}
+
+@media(prefers-color-scheme: dark) {
+  .tab-wrapper {
+    border-bottom-color: #444; /* dark mode */
+  }
+  
+}
+
+
+
+.color-selector {
+  white-space: nowrap;
+  padding: 1rem 0.25rem;
+  border-bottom: 2px solid transparent;
+  font-weight: 500;
+  font-size: 0.875rem;
+  flex-shrink: 0;
+  color: var(--color-muted);
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.color-selector.active,
+.color-selector:hover{
+  color: #807e77;
+  border-bottom-color: #a5590e ;
+  font-weight: 600;
+}
+.color-selector.active-1,
+.color-selector:hover{
+  color: #23569d;
+  border-bottom-color: #6cc241 ;
+  font-weight: 600;
+}
+.color-selector.active-2,
+.color-selector:hover{
+  color: #d93508;
+  border-bottom-color: #d5cc16 ;
+  font-weight: 600;
+}
+.color-selector.active-3,
+.color-selector:hover{
+  color: #b4b3b3;
+  border-bottom-color: #111 ;
+  font-weight: 600;
+}
+
+
+
+
+
+.color-selector:hover {
+  color: var(--color-foreground);
+  border-bottom-color: var(--color-border);
+}
+@media (prefers-color-scheme: dark) {
+  .color-selector {
+    color: var(--color-muted-dark); /* dark mode */
+  }
+  .color-selector:hover {
+    color: var(--color-foreground-dark); /* dark mode */
+    border-bottom-color: var(--color-border-dark); /* dark mode */
+  }
+}
+
+
+
+
+@media (prefers-color-scheme: dark) {
+  .pic-text {
+    color: rgb(0, 0, 0); /* dark mode */
+  }
+}
+
 
 
 .hamburger {
@@ -166,4 +269,42 @@
       'opsz' 24
     }
 
-    
+    .color-holder{
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+    }
+    @media (min-width: 640px) {
+  .color-holder {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 768px) {
+  .color-holder {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .color-holder{
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+
+
+.slider-viewport {
+  overflow: hidden;
+  width: 100%;
+}
+
+.slider-track {
+  display: flex;
+  transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tab-panel {
+  min-width: 100%;
+  width: 100%;
+}
