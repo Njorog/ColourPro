@@ -229,64 +229,55 @@
 }
 
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .main {
     position: relative;
   }
   .panel {
-   
-    flex-direction: column;
-    position: absolute;
+    position: fixed;
     bottom: 0; 
-    border-left: none;
-    border-top: 1px solid var(--border);
-    border-radius: 18px 18px 0 0;
+    border-left: 1px solid var(--border) ;
+    border-radius:0;
     height: 72vh;
     right:0;
-    left:0;
-    width: 100%;
-    transform: translateY(calc(100% - 48px));
+    top: 0;
+    width: 280px;
+    height : 100vh;
+    transform: translateX(100%);
     transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
     overflow-y: auto;
-    box-shadow: 0 -4px 24px rgba(0,0,0,0.12);
-    z-index: 20;
+    box-shadow:-4px 24px rgba(0,0,0,0.12);
+    z-index: 100;
   }
   .panel.open {
-    transform: translateY(0);
+    transform: translateX(0);
   } 
-     .panel-handle {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 10px 0 4px;
-      cursor: pointer;
-      flex-shrink: 0;
-      background: var(--panel-bg);
-      border-radius: 18px 18px 0 0;
-      user-select: none;
-    }
-    .handle-bar {
-      width: 36px; height: 4px;
-      background: var(--border-dark);
-      border-radius: 2px;
-      margin-bottom: 4px;
-    }
-    .handle-arrow {
-      width: 20px; height: 20px;
-      color: var(--text-muted);
-      transition: transform 0.3s;
-    }
-    .panel.open .handle-arrow {
-      transform: rotate(180deg);
-    }
- 
-    /* topbar tweaks */
-    .project-meta { display: none; }
-    .btn-save { display: none; }
+.panel-toggle-btn {
+    position: fixed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    bottom: 24px;
+    right: 24px;
+    height: 48px;
+    width: 48px;
+    background: var(--btn-dark);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    padding: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    transition: background 0.15s, transform 0.15s;
+    cursor: pointer;
+    z-index: 101;
+
+   
   }
+}
+     
  
-  @media (min-width: 641px) {
-    .panel-handle { display: none; }
+  @media (min-width: 769px) {
+    .panel-toggle-btn { display: none; }
   }
   .panel-header {
     padding: 20px 20px 12px;
