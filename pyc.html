@@ -5,14 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title> Crown your home</title>
 <link rel="stylesheet" href="pyc.css">
+<link  rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"/>
 <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
  </head>
  <body>
 
-<Header class="header">
+ <Header class="header">
 
   <nav>
         <div class="flex items-center gap-4">
@@ -38,41 +40,187 @@
 
     </nav>
 </Header>
-<br><br>
-    <div class="container">
-        <h1>Colour picker</h1>
 
-        <div class="picker-wrapper">
-            <div class="gradient-area" id="gradientArea">
-                <div class="picker-cursor"id="pickerCursor"></div>
-            </div>
+<!-- TOP BAR -->
+<header class="topbar">
+  <span class="logo">Colour-Pro</span>
+  <div class="project-meta">
+    <span class="project-name">Project: Modern Villa</span>
+  
+  </div>
+  <div class="topbar-actions">
+    <!-- History -->
+    <button class="icon-btn" title="History">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 3"/></svg>
+    </button>
+    <!-- Share -->
+    <button class="icon-btn" title="Share">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+    </button>
 
-            <div class="controls">
-                <div class="hue-slider-wrapper">
-                    <label>MOVE</label>
-                    <div class="hue-slider" id="hueSlider">
-                        <div class="hue-cursor" id="hueCursor"></div>
-                    </div>
-                </div>
+ <!----   <button class="btn-save">Save</button>
+    <button class="btn-export">Export</button>
+    <div class="avatar">JD</div>. -->
 
-                 <div class="color-preview" id="colorPreview"></div>
-                
-                <div class="color-info">
-                    <div class="info-row">
-                        <span class="info-label">HEX</span>
-                        <input 
-                            type="text" 
-                            class="hex-input" 
-                            id="hexInput" 
-                            value="#3498db"
-                            maxlength="7"
-                        >
-                        <button class="copy-btn" onclick="copyToClipboard()">Copy</button>
-                    </div>
-            </div>
-        </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- VIEWPORT -->
+  <div class="viewport">
+
+    <!-- Model badge -->
+    <div class="model-badge">
+      <svg class="model-badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <div>
+        <div class="model-badge-title">Modern Villa</div>
+        <div class="model-badge-sub">Revision 2.4 · Active Elements: 1,420</div>
+      </div>
     </div>
-    <script src="pyc.js" defer></script>
-    <script src="navbar.js" defer></script>
+
+    <!-- Three.js canvas -->
+    <canvas id="three-canvas"></canvas>
+
+    <!-- Viewport tools -->
+    <div class="viewport-tools">
+      <button class="vp-btn" title="Capture">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="4"/></svg>
+      </button>
+      <button class="vp-btn" title="Zoom in">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+      </button>
+      <button class="vp-btn" title="Reset view">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>
+      </button>
+    </div>
+
+    <!-- Tip bar --<div class="tip-bar">Tip: Hold SHIFT while dragging to snap to equal spacing between elements.</div> -->
+</div>
+
+  <!-- PANEL -->
+  <aside class="panel" id="side-panel">
+    <div class="panel-handle" onclick="togglePanel()" id="panel-handle">
+      <div class="handle-bar"></div>
+      <svg class="handle-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <polyline points="18 15 12 9 6 15"/>
+      </svg>
+    </div>
+
+    <div class="panel-header">
+      <div class="panel-title">Customization Panel</div>
+      <div class="panel-subtitle">Architectural Property Inspector</div>
+    </div>
+
+    <div class="panel-tabs">
+      <div class="ptab active" onclick="switchTab(this)">Materials</div>
+      <div class="ptab" onclick="switchTab(this)">History</div>
+    </div>
+
+    <!-- Lighting -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          Lighting
+        </span>
+        <span class="section-badge">Global Environment</span>
+      </div>
+      <div class="light-btns">
+        <button class="light-btn active" id="light-daylight" onclick="setLight('daylight', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          Daylight
+        </button>
+        <button class="light-btn" id="light-golden" onclick="setLight('golden', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 12h.01M3 6l3 1m0 0-3 9a5.002 5.002 0 0 0 6.001 0M6 7l3 9M6 7l6-2m6 2 3-1m-3 1-3 9a5.002 5.002 0 0 0 6.001 0M18 7l3 9m-3-9-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+          Golden
+        </button>
+        <button class="light-btn" id="light-night" onclick="setLight('night', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          Night
+        </button>
+      </div>
+    </div>
+
+    <!-- Walls -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+          Walls
+        </span>
+        <span class="section-badge">Stucco Finish</span>
+      </div>
+      <div class="swatches" id="wall-swatches">
+        <div class="swatch active" style="background:#e8e8e8" onclick="selectSwatch(this,'wall','#e8e8e8')"></div>
+        <div class="swatch" style="background:#9ca3af" onclick="selectSwatch(this,'wall','#9ca3af')"></div>
+        <div class="swatch" style="background:#4b5563" onclick="selectSwatch(this,'wall','#4b5563')"></div>
+        <div class="swatch" style="background:#1f2937" onclick="selectSwatch(this,'wall','#1f2937')"></div>
+        <div class="swatch" style="background:#fde68a" onclick="selectSwatch(this,'wall','#fde68a')"></div>
+        <div class="swatch" style="background:#c4b5fd" onclick="selectSwatch(this,'wall','#c4b5fd')"></div>
+        <div class="swatch" style="background:#fca5a5" onclick="selectSwatch(this,'wall','#fca5a5')"></div>
+        <div class="swatch" style="background:#6ee7b7" onclick="selectSwatch(this,'wall','#6ee7b7')"></div>
+      </div>
+    </div>
+
+    <!-- Roof -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          Roof
+        </span>
+        <span class="section-badge">Slate Tiles</span>
+      </div>
+      <div class="swatches" id="roof-swatches">
+        <div class="swatch active" style="background:#1f2937" onclick="selectSwatch(this,'roof','#1f2937')"></div>
+        <div class="swatch" style="background:#374151" onclick="selectSwatch(this,'roof','#374151')"></div>
+        <div class="swatch" style="background:#6b7280" onclick="selectSwatch(this,'roof','#6b7280')"></div>
+        <div class="swatch" style="background:#d1d5db" onclick="selectSwatch(this,'roof','#d1d5db')"></div>
+      </div>
+    </div>
+
+    <!-- Trim -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+          Trim
+        </span>
+        <span class="section-badge">Aluminum P3</span>
+      </div>
+      <div class="swatches" id="trim-swatches">
+        <div class="swatch active" style="background:#f9fafb; border-color:#d1d5db" onclick="selectSwatch(this,'trim','#f9fafb')"></div>
+        <div class="swatch" style="background:#111827" onclick="selectSwatch(this,'trim','#111827')"></div>
+        <div class="swatch" style="background:#92400e" onclick="selectSwatch(this,'trim','#92400e')"></div>
+        <div class="swatch" style="background:#065f46" onclick="selectSwatch(this,'trim','#065f46')"></div>
+      </div>
+    </div>
+
+
+
+
+
+
+
+    <!-- Pro tip --<div class="pro-tip"><div class="pro-tip-label">Pro Tip</div><p>Adjust ambient occlusion settings in the Viewport menu to see more realistic shadows on your selected materials.</p></div>  -->
+
+
+    <!-- Add element -- <button class="add-element-btn"> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Element</button>  -->
+
+  </aside>
+</div> 
+
+
+
+
+
+<!-- Three.js from CDN -->
+
+
+
+<script src="pyc.js" defer></script>
+<script src="navbar.js" defer></script>
  </body>
 </html>

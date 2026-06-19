@@ -58,10 +58,10 @@
         .nav-links a.active {
             color: #2563eb;
         }
-
+/*for the first pics*/
 .pic-colour{
   overflow: hidden;;
-  position: relative;
+  position: relative;                
   width: 100%;
 }
 .pic-image{
@@ -77,6 +77,29 @@
   font-size: 15px;
   color: rgb(107, 114, 128);
 }
+ /*main pics*/
+.designs-container{
+   overflow: hidden;;
+  position: relative;                
+  width: 100%;
+}
+
+ .designs-image{
+    width: 100%;
+  aspect-ratio: 1 / 1;           /* aspect-square */
+  background-size: cover;         /* bg-cover */
+  background-position: center;    /* bg-center */
+  border-radius: 0.75rem;   
+ }
+
+ .designs-text{
+   font-size: 15px;
+  color: rgb(107, 114, 128);
+ }
+
+
+
+
 
 .tab-wrapper {
  border-bottom: 1px solid ;
