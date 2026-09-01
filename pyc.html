@@ -9,12 +9,49 @@
 <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
  </head>
  <body>
 
- <Header class="header">
+<div class="wrap">
+<header>
+<div class="brand">Colour<span>.</span> Pro</div>
+<nav class="site-nav">
+ <a href="pyc.html">PICK YOUR COLOUR</a>
+ <a href="index.html">HOME</a>
+ 
+</nav>
+
+<button class="hamburger" id="hamburger">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+</header>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ <!--<Header class="header">
 
   <nav>
         <div class="flex items-center gap-4">
@@ -27,7 +64,7 @@
 <ul class="nav-links" id="navLinks">
     <li><a href="pyc.html" class="active">PICK YOUR COLOUR</a></li>
     <li><a href="index.html" > HOME</a></li>
-    <li><a href="products.html">Products</a></li>
+    
 </ul>
 
 <div class="nav-spacer"></div>
@@ -39,15 +76,10 @@
     </button>
 
     </nav>
-</Header>
+</Header> -->
 
 <!-- TOP BAR -->
 <header class="topbar">
-  <span class="logo">Colour-Pro</span>
-  <div class="project-meta">
-    <span class="project-name">Project: Modern Villa</span>
-  
-  </div>
   <div class="topbar-actions">
     <!-- History -->
     <button class="icon-btn" title="History">
@@ -100,27 +132,27 @@
 </div>
 
   <!-- PANEL -->
-  <aside class="panel" id="side-panel">
+  <div class="device" id="device-panel">
+     <!-- might need to change this design -->
+      <header class="panel-title">
+        <h1> Customization Panel</h1>
+        <p> Colour customization options</p> 
     
-
-    <div class="panel-header">
-      <div class="panel-title">Customization Panel</div>
-      <div class="panel-subtitle">Architectural Property Inspector</div>
+        <div class="panel-tabs">
+      <button class="ptab active" data-tab="materials">Materials</button>
+      <button class="ptab" data-tab="variety" >Variety</button>
     </div>
-
-    <div class="panel-tabs">
-      <div class="ptab active" onclick="switchTab(this)">Materials</div>
-      <div class="ptab" onclick="switchTab(this)">History</div>
-    </div>
+      </header>
 
     <!-- Lighting -->
+    <div class="view active" id="materials">
     <div class="section">
       <div class="section-header">
         <span class="section-label">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
           Lighting
         </span>
-        <span class="section-badge">Global Environment</span>
+        <span class="value-label">Global Environment</span>
       </div>
       <div class="light-btns">
         <button class="light-btn active" id="light-daylight" onclick="setLight('daylight', this)">
@@ -139,14 +171,25 @@
     </div>
 
     <!-- Walls -->
-    <div class="section">
+    <div class="section" id="wall-section">
       <div class="section-header">
-        <span class="section-label">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+        <div class="section-label">
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>
+              </svg></span>
           Walls
-        </span>
-        <span class="section-badge">Stucco Finish</span>
+        </div>
+   <label class="hex-pill" title="Type a hex code and press the arrow to apply it to Walls">
+          <span class="swatch-preview" id="wall-hex-preview" style="background:#e5e5e5"></span>
+          <span class="hash">#</span>
+          <input type="text" maxlength="6" placeholder="stucco" id="wall-hex-input">
+          <button aria-label="Apply hex to walls" data-target="wall">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </label>
       </div>
+
+
+    
       <div class="swatches" id="wall-swatches">
         <div class="swatch active" style="background:#e8e8e8" onclick="selectSwatch(this,'wall','#e8e8e8')"></div>
         <div class="swatch" style="background:#9ca3af" onclick="selectSwatch(this,'wall','#9ca3af')"></div>
@@ -157,33 +200,56 @@
         <div class="swatch" style="background:#fca5a5" onclick="selectSwatch(this,'wall','#fca5a5')"></div>
         <div class="swatch" style="background:#6ee7b7" onclick="selectSwatch(this,'wall','#6ee7b7')"></div>
       </div>
-    </div>
+        </div>
+    
 
     <!-- Roof -->
-    <div class="section">
-      <div class="section-header">
-        <span class="section-label">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-          Roof
-        </span>
-        <span class="section-badge">Slate Tiles</span>
-      </div>
-      <div class="swatches" id="roof-swatches">
-        <div class="swatch active" style="background:#1f2937" onclick="selectSwatch(this,'roof','#1f2937')"></div>
-        <div class="swatch" style="background:#374151" onclick="selectSwatch(this,'roof','#374151')"></div>
-        <div class="swatch" style="background:#6b7280" onclick="selectSwatch(this,'roof','#6b7280')"></div>
-        <div class="swatch" style="background:#d1d5db" onclick="selectSwatch(this,'roof','#d1d5db')"></div>
-      </div>
+<div class="section" id="roof-section">
+  <div class="section-header">
+    <div class="section-label">
+      <span class="ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+      </span>
+      Roof
     </div>
+    <span class="value-label">Slate Tiles</span>
+    <label class="hex-pill" title="Type a hex code and press the arrow to apply it to Roof">
+      <span class="swatch-preview" id="roof-hex-preview" style="background:#e5e5e5"></span>
+      <span class="hash">#</span>
+      <input type="text" maxlength="6" placeholder="stucco" id="roof-hex-input">
+      <button aria-label="Apply hex to roof" data-target="roof">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </label>
+  </div>
+  <div class="swatches" id="roof-swatches">
+    <div class="swatch active" style="background:#1f2937" onclick="selectSwatch(this,'roof','#1f2937')"></div>
+    <div class="swatch" style="background:#374151" onclick="selectSwatch(this,'roof','#374151')"></div>
+    <div class="swatch" style="background:#6b7280" onclick="selectSwatch(this,'roof','#6b7280')"></div>
+    <div class="swatch" style="background:#d1d5db" onclick="selectSwatch(this,'roof','#d1d5db')"></div>
+  </div>
+</div>
 
     <!-- Trim -->
-    <div class="section">
+    <div class="section" id="trim-section">
       <div class="section-header">
-        <span class="section-label">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+        <div class="section-label">
+          <span class="ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>
+            </svg>
+          </span>
           Trim
-        </span>
-        <span class="section-badge">Aluminum P3</span>
+        </div>
+        <span class="value-label">Aluminum P3</span>
+        <label class="hex-pill" title="Type a hex code and press the arrow to apply it to Trim">
+          <span class="swatch-preview" id="trim-hex-preview" style="background:#e5e5e5"></span>
+          <span class="hash">#</span>
+          <input type="text" maxlength="6" placeholder="stucco" id="trim-hex-input">
+          <button aria-label="Apply hex to trim" data-target="trim">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </label>
+
       </div>
       <div class="swatches" id="trim-swatches">
         <div class="swatch active" style="background:#f9fafb; border-color:#d1d5db" onclick="selectSwatch(this,'trim','#f9fafb')"></div>
@@ -193,9 +259,66 @@
       </div>
     </div>
 
+     <div class="palette-section">
+      <div class="palette-head">
+        <div class="section-title">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="13.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="12.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="10" cy="15" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+          My Palette
+        </div>
+        <span class="palette-count" id="palette-count">0 of 12 colours</span>
+      </div>
+      <div class="palette-tray" id="palette-tray">
+        <div class="chip empty-slot" id="add-slot">
+          <div class="swatch-box">+</div>
+        </div>
+      </div>
+
+      <div class="add-popover" id="add-popover">
+        <div class="add-popover-row">
+          <input type="color" class="color-native" id="native-color" value="#6c5ce7">
+          <label class="hex-pill" style="flex:1">
+            <span class="hash">#</span>
+            <input type="text" maxlength="6" placeholder="6C5CE7" id="palette-hex-input">
+            <button id="palette-add-btn" aria-label="Add colour to palette">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </label>
+        </div>
+        <p class="add-popover-hint">Pick a colour or type a hex code, then tap + to add it to your palette. You can also tap any colour in the Variety tab — its hex code copies to your clipboard and it's added here too.</p>
+      </div>
+    </div>
+
+  </div>
+
+      <div class="view" id="variety">
+    <div class="variety-wrap">
+      <div class="variety-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="variety-search-input" placeholder="Search 198 colours by name or hex">
+      </div>
+      <div class="variety-meta" id="variety-meta">198 colours across 10 collections</div>
+      <div class="variety-scroll" id="variety-scroll"></div>
+    </div>
+  </div>
+
+
+   
+
+  </div>
+
+
+   <!---- <button class="light-btn" onclick="toggleAutoRotate(this)">⟳ Auto-Rotate</button> -->
 
 
 
+
+
+     <!-- VARIETY VIEW -->
+      
+ 
+ 
+<div class="toast" id="toast"><span class="dot" id="toast-dot"></span><span id="toast-text">Added to palette</span></div>
+ 
 
 
 
@@ -204,7 +327,8 @@
 
     <!-- Add element -- <button class="add-element-btn"> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Element</button>  -->
 
-  </aside>
+   <!-- end of panel -->
+
 <button class="panel-toggle-btn" onclick="togglePanel()" id="panel-toggle">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
     <line x1="3" y1="6" x2="21" y2="6"/>
@@ -215,15 +339,70 @@
 
 </div> 
 
-
-
-
-
 <!-- Three.js from CDN -->
 
+ <!--<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.module.js",
+      "three/examples/jsm/loaders/GLTFLoader.js": "https://cdn.jsdelivr.net/npm/three@0.152.2/examples/jsm/loaders/GLTFLoader.js"
+    }
+  }
+</script> -->
 
 
-<script src="pyc.js" defer></script>
+
+
+<div class="chip-edge"></div>
+<footer >
+<div class="footer-inner">
+  <div class="footer-row">
+
+<div class="brand">
+  <div class="brand-swatch" aria-hidden="true"></div>
+
+<div>
+<span class="brand-name">Colour Pro</span>
+<span class="brand-tagline">Browse house designs in every colour they could wear.</span>
+</div>
+</div>
+
+
+<nav aria-label="Footer">
+  <a href="index.html">Home</a>
+  <a href="pyc.html">Colour your home</a>
+</nav>
+  </div>
+<div class="footer-row">
+<span class="copyright">© 2026 COLOUR PRO. ALL RIGHTS RESERVED.</span>
+
+        <div class="dabs">
+        
+          <a class="dab" data-hue="teal" href="#" aria-label="Colour Pro on Instagram">
+            <span class="blob"></span>
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="0.6" fill="var(--ink)" stroke="none"/></svg>
+          </a>
+
+          <a class="dab" data-hue="ochre" href="#" aria-label="Colour Pro on X">
+            <span class="blob"></span>
+            <svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg>
+          </a>
+
+          <a class="dab" data-hue="brick" href="mailto:hello@colourpro.com" aria-label="Email Colour Pro">
+            <span class="blob"></span>
+            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 6l9 7 9-7"/></svg>
+          </a>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+
+<script type="module" src="pyc.js" ></script>
 <script src="navbar.js" defer></script>
+<script src="colours.js" defer></script>
  </body>
 </html>

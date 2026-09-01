@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customization Panel — Colour Pro</title>
+<style>
+  :root{
+    --ink:#14161c;
+    --muted:#8a8f9b;
+    --hair:#e7e8ec;
+    --panel:#ffffff;
+    --page:#eef0f3;
+    --card:#f5f6f8;
+    --accent:#6c5ce7;
+    --accent-soft:#eee9ff;
+    --danger:#ef5b5b;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--page);
+    font-family:var(--sans);
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+    padding:28px 12px;
+    min-height:100vh;
+  }
+  .device{
+    width:100%;
+    max-width:400px;
+    background:var(--panel);
+    border-radius:28px;
+    box-shadow:0 20px 60px rgba(20,22,28,0.12), 0 2px 6px rgba(20,22,28,0.06);
+    overflow:hidden;
+    border:1px solid var(--hair);
+  }
+  header.top{
+    padding:22px 22px 0 22px;
+    border-bottom:1px solid var(--hair);
+  }
+  header.top h1{
+    font-size:24px;
+    font-weight:800;
+    margin:0 0 2px 0;
+    letter-spacing:-0.02em;
+  }
+  header.top p{
+    margin:0 0 18px 0;
+    color:var(--muted);
+    font-size:14px;
+  }
+  .tabs{
+    display:flex;
+    gap:26px;
+  }
+  .tab{
+    background:none;border:none;
+    font-family:inherit;
+    font-size:15px;
+    font-weight:700;
+    color:var(--muted);
+    padding:0 0 12px 0;
+    cursor:pointer;
+    position:relative;
+  }
+  .tab.active{color:var(--ink);}
+  .tab.active::after{
+    content:"";
+    position:absolute;
+    left:0;right:0;bottom:-1px;
+    height:2px;
+    background:var(--ink);
+    border-radius:2px;
+  }
+
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* ---------- Materials view ---------- */
+  .section{
+    padding:18px 22px;
+    border-bottom:1px solid var(--hair);
+  }
+  .section-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:12px;
+    gap:10px;
+  }
+  .section-title{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:16px;
+    font-weight:700;
+  }
+  .section-title .ico{
+    width:18px;height:18px;
+    display:inline-flex;
+    color:var(--ink);
+    flex-shrink:0;
+  }
+  .value-label{
+    color:var(--muted);
+    font-size:13.5px;
+    font-weight:600;
+    white-space:nowrap;
+  }
+
+  /* hex search pill, sits where the value label was */
+  .hex-pill{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    background:var(--card);
+    border:1px solid var(--hair);
+    border-radius:20px;
+    padding:5px 6px 5px 10px;
+    transition:border-color .15s ease;
+  }
+  .hex-pill:focus-within{
+    border-color:var(--accent);
+    background:#fff;
+  }
+  .hex-pill .hash{
+    color:var(--muted);
+    font-family:var(--mono);
+    font-size:13px;
+    font-weight:700;
+  }
+  .hex-pill input{
+    border:none;background:none;outline:none;
+    font-family:var(--mono);
+    font-size:13px;
+    width:74px;
+    color:var(--ink);
+    text-transform:uppercase;
+    padding:2px 0;
+  }
+  .hex-pill input::placeholder{
+    color:#b7bac2;
+    text-transform:none;
+    font-family:var(--sans);
+  }
+  .hex-pill button{
+    border:none;
+    background:var(--ink);
+    color:#fff;
+    width:22px;height:22px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  .hex-pill button svg{width:11px;height:11px;}
+  .hex-pill .swatch-preview{
+    width:16px;height:16px;
+    border-radius:50%;
+    border:1px solid rgba(0,0,0,0.08);
+    flex-shrink:0;
+  }
+
+  .lighting-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+  }
+  .light-btn{
+    border:1px solid var(--hair);
+    background:var(--card);
+    border-radius:14px;
+    padding:16px 6px 12px 6px;
+    text-align:center;
+    cursor:pointer;
+    font-family:inherit;
+    font-weight:700;
+    font-size:13.5px;
+    color:var(--ink);
+  }
+  .light-btn svg{display:block;margin:0 auto 8px auto;width:18px;height:18px;}
+  .light-btn.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+  .swatch-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+  }
+  .swatch{
+    aspect-ratio:1;
+    border-radius:14px;
+    cursor:pointer;
+    border:2px solid transparent;
+    position:relative;
+  }
+  .swatch.selected{
+    border-color:var(--accent);
+    box-shadow:0 0 0 2px var(--accent-soft) inset;
+  }
+  .swatch.custom::after{
+    content:"";
+    position:absolute;
+    top:5px;right:5px;
+    width:6px;height:6px;
+    border-radius:50%;
+    background:#fff;
+    box-shadow:0 0 0 1px rgba(0,0,0,0.15);
+  }
+
+  /* ---------- Palette builder (replaces auto-rotate) ---------- */
+  .palette-section{
+    padding:18px 22px 22px 22px;
+  }
+  .palette-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    margin-bottom:12px;
+  }
+  .palette-head .section-title{font-size:15px;}
+  .palette-count{font-size:12.5px;color:var(--muted);font-weight:600;}
+  .palette-tray{
+    display:flex;
+    gap:10px;
+    overflow-x:auto;
+    padding-bottom:4px;
+    scrollbar-width:none;
+  }
+  .palette-tray::-webkit-scrollbar{display:none;}
+  .chip{
+    flex-shrink:0;
+    width:52px;
+  }
+  .chip .swatch-box{
+    width:52px;height:52px;
+    border-radius:14px;
+    position:relative;
+    border:1px solid rgba(0,0,0,0.06);
+  }
+  .chip .remove{
+    position:absolute;
+    top:-6px;right:-6px;
+    width:20px;height:20px;
+    border-radius:50%;
+    background:#fff;
+    border:1px solid var(--hair);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    color:var(--danger);
+    font-size:12px;
+    line-height:1;
+    box-shadow:0 2px 5px rgba(0,0,0,0.08);
+  }
+  .chip .hex-tag{
+    display:block;
+    text-align:center;
+    font-family:var(--mono);
+    font-size:9.5px;
+    color:var(--muted);
+    margin-top:5px;
+  }
+  .chip.empty-slot .swatch-box{
+    background:var(--card);
+    border:1.5px dashed var(--hair);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--muted);
+    cursor:pointer;
+    font-size:20px;
+    font-weight:300;
+  }
+  .add-popover{
+    margin-top:14px;
+    background:var(--card);
+    border:1px solid var(--hair);
+    border-radius:16px;
+    padding:14px;
+    display:none;
+  }
+  .add-popover.open{display:block;}
+  .add-popover-row{
+    display:flex;
+    gap:10px;
+    align-items:center;
+  }
+  .color-native{
+    -webkit-appearance:none;appearance:none;
+    width:40px;height:40px;
+    border:none;border-radius:10px;
+    padding:0;
+    background:none;
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  .color-native::-webkit-color-swatch-wrapper{padding:0;}
+  .color-native::-webkit-color-swatch{border:1px solid var(--hair);border-radius:10px;}
+  .add-popover .hex-pill{flex:1;}
+  .add-popover .hex-pill input{width:100%;}
+  .add-popover-hint{
+    margin:10px 0 0 0;
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  /* ---------- Variety view ---------- */
+  .variety-wrap{
+    padding:16px 22px 22px 22px;
+  }
+  .variety-search{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:var(--card);
+    border:1px solid var(--hair);
+    border-radius:14px;
+    padding:10px 12px;
+    margin-bottom:16px;
+  }
+  .variety-search svg{width:16px;height:16px;color:var(--muted);flex-shrink:0;}
+  .variety-search input{
+    border:none;background:none;outline:none;
+    font-family:inherit;font-size:14px;width:100%;
+    color:var(--ink);
+  }
+  .variety-meta{
+    font-size:12.5px;color:var(--muted);margin:-8px 0 16px 2px;
+  }
+  .variety-scroll{
+    max-height:520px;
+    overflow-y:auto;
+    padding-right:2px;
+  }
+  .cat{margin-bottom:20px;}
+  .cat-head{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:9px;
+  }
+  .cat-head .dot{
+    width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:7px;
+  }
+  .cat-name{font-size:13.5px;font-weight:700;display:flex;align-items:center;}
+  .cat-count{font-size:11.5px;color:var(--muted);font-weight:600;}
+  .cat-grid{
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:7px;
+  }
+  .v-swatch{
+    text-align:center;
+    cursor:pointer;
+  }
+  .v-swatch .box{
+    width:100%;
+    aspect-ratio:1;
+    border-radius:8px;
+    border:1px solid rgba(0,0,0,0.05);
+    transition:transform .1s ease;
+  }
+  .v-swatch:active .box{transform:scale(0.9);}
+  .v-swatch .box.just-added{outline:2px solid var(--accent);outline-offset:1px;}
+  .v-swatch .lbl{
+    font-family:var(--sans);
+    font-size:8.5px;
+    font-weight:600;
+    color:var(--muted);
+    display:block;
+    margin-top:4px;
+    line-height:1.25;
+    white-space:normal;
+    overflow-wrap:break-word;
+  }
+  .v-swatch.hidden{display:none;}
+  .cat.hidden{display:none;}
+
+  .toast{
+    position:fixed;
+    left:50%;bottom:34px;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--ink);
+    color:#fff;
+    padding:10px 16px;
+    border-radius:24px;
+    font-size:13px;
+    font-weight:600;
+    opacity:0;
+    pointer-events:none;
+    transition:all .25s ease;
+    white-space:nowrap;
+    display:flex;align-items:center;gap:8px;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast .dot{width:9px;height:9px;border-radius:50%;}
+</style>
+</head>
+<body>
+
+<div class="device">
+  <header class="top">
+    <h1>Customization Panel</h1>
+    <p>Architectural Property Inspector</p>
+    <div class="tabs">
+      <button class="tab active" data-tab="materials">Materials</button>
+      <button class="tab" data-tab="variety">Variety</button>
+    </div>
+  </header>
+
+  <!-- MATERIALS VIEW -->
+  <div class="view active" id="view-materials">
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">
+          <span class="ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          </span>
+          Lighting
+        </div>
+        <span class="value-label">Global Environment</span>
+      </div>
+      <div class="lighting-grid">
+        <button class="light-btn active" data-light="day">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          Daylight
+        </button>
+        <button class="light-btn" data-light="golden">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21h16M6 18l1-9M18 18l-1-9M9 9h6"/><path d="M12 3l1.5 3-1.5 2-1.5-2z"/></svg>
+          Golden
+        </button>
+        <button class="light-btn" data-light="night">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5A8 8 0 1 1 11.5 4a6.5 6.5 0 0 0 8.5 8.5z"/></svg>
+          Night
+        </button>
+      </div>
+    </div>
+
+    <div class="section" id="walls-section">
+      <div class="section-head">
+        <div class="section-title">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></span>
+          Walls
+        </div>
+        <label class="hex-pill" title="Type a hex code and press the arrow to apply it to Walls">
+          <span class="swatch-preview" id="walls-hex-preview" style="background:#e5e5e5"></span>
+          <span class="hash">#</span>
+          <input type="text" maxlength="6" placeholder="stucco" id="walls-hex-input">
+          <button aria-label="Apply hex to walls" data-target="walls">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </label>
+      </div>
+      <div class="swatch-grid" id="walls-grid">
+        <div class="swatch" style="background:#e5e5e5" data-name="Stucco Finish"></div>
+        <div class="swatch" style="background:#9aa0ab" data-name="Concrete Grey"></div>
+        <div class="swatch" style="background:#4a5568" data-name="Slate Blue"></div>
+        <div class="swatch selected" style="background:#1e2433" data-name="Midnight Navy"></div>
+        <div class="swatch" style="background:#f3d774" data-name="Sunflower"></div>
+        <div class="swatch" style="background:#c3b6f7" data-name="Lilac Mist"></div>
+        <div class="swatch" style="background:#f4a3a3" data-name="Coral Blush"></div>
+        <div class="swatch" style="background:#6fe0b0" data-name="Mint Fresh"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>
+          Roof
+        </div>
+        <span class="value-label">Slate Tiles</span>
+      </div>
+      <div class="swatch-grid">
+        <div class="swatch selected" style="background:#1e2433" data-name="Slate Tiles"></div>
+        <div class="swatch" style="background:#3d4657" data-name="Charcoal"></div>
+        <div class="swatch" style="background:#6b7280" data-name="Storm Grey"></div>
+        <div class="swatch" style="background:#d4d7dd" data-name="Ash White"></div>
+      </div>
+    </div>
+
+    <div class="section" id="trim-section">
+      <div class="section-head">
+        <div class="section-title">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></span>
+          Trim
+        </div>
+        <label class="hex-pill" title="Type a hex code and press the arrow to apply it to Trim">
+          <span class="swatch-preview" id="trim-hex-preview" style="background:#0f7a5c"></span>
+          <span class="hash">#</span>
+          <input type="text" maxlength="6" placeholder="P3" id="trim-hex-input">
+          <button aria-label="Apply hex to trim" data-target="trim">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </label>
+      </div>
+      <div class="swatch-grid" id="trim-grid">
+        <div class="swatch" style="background:#f3f4f6" data-name="Cloud White"></div>
+        <div class="swatch" style="background:#1c2331" data-name="Aluminum Black"></div>
+        <div class="swatch" style="background:#a24a12" data-name="Rust Copper"></div>
+        <div class="swatch selected" style="background:#0f7a5c" data-name="Aluminum P3"></div>
+      </div>
+    </div>
+
+    <div class="palette-section">
+      <div class="palette-head">
+        <div class="section-title">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="13.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="12.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="10" cy="15" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+          My Palette
+        </div>
+        <span class="palette-count" id="palette-count">0 of 12 colours</span>
+      </div>
+      <div class="palette-tray" id="palette-tray">
+        <div class="chip empty-slot" id="add-slot">
+          <div class="swatch-box">+</div>
+        </div>
+      </div>
+
+      <div class="add-popover" id="add-popover">
+        <div class="add-popover-row">
+          <input type="color" class="color-native" id="native-color" value="#6c5ce7">
+          <label class="hex-pill" style="flex:1">
+            <span class="hash">#</span>
+            <input type="text" maxlength="6" placeholder="6C5CE7" id="palette-hex-input">
+            <button id="palette-add-btn" aria-label="Add colour to palette">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </label>
+        </div>
+        <p class="add-popover-hint">Pick a colour or type a hex code, then tap + to add it to your palette. You can also tap any colour in the Variety tab — its hex code copies to your clipboard and it's added here too.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- VARIETY VIEW -->
+  <div class="view" id="view-variety">
+    <div class="variety-wrap">
+      <div class="variety-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="variety-search-input" placeholder="Search 198 colours by name or hex">
+      </div>
+      <div class="variety-meta" id="variety-meta">198 colours across 10 collections</div>
+      <div class="variety-scroll" id="variety-scroll"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"><span class="dot" id="toast-dot"></span><span id="toast-text">Added to palette</span></div>
+
+<script>
+/* ---------------- helpers ---------------- */
+function hslToHex(h,s,l){
+  s/=100; l/=100;
+  const k = n => (n + h/30) % 12;
+  const a = s * Math.min(l,1-l);
+  const f = n => l - a*Math.max(-1, Math.min(k(n)-3, Math.min(9-k(n),1)));
+  const toHex = x => Math.round(255*x).toString(16).padStart(2,'0');
+  return '#' + toHex(f(0)) + toHex(f(8)) + toHex(f(4));
+}
+function clamp(v,min,max){return Math.max(min,Math.min(max,v));}
+function isValidHex(v){return /^[0-9a-fA-F]{6}$/.test(v);}
+
+/* ---------------- tabs ---------------- */
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ---------------- lighting ---------------- */
+document.querySelectorAll('.light-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.light-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+/* ---------------- swatch selection within a grid ---------------- */
+function wireGrid(gridEl, labelEl){
+  gridEl.addEventListener('click', e=>{
+    const sw = e.target.closest('.swatch');
+    if(!sw) return;
+    gridEl.querySelectorAll('.swatch').forEach(s=>s.classList.remove('selected'));
+    sw.classList.add('selected');
+    if(labelEl) labelEl.textContent = sw.dataset.name || 'Custom Colour';
+  });
+}
+wireGrid(document.getElementById('walls-grid'), document.querySelector('#walls-section .value-label') || null);
+wireGrid(document.getElementById('trim-grid'), null);
+document.querySelectorAll('.section .swatch-grid').forEach(g=>{
+  if(g.id!=='walls-grid' && g.id!=='trim-grid') wireGrid(g, g.closest('.section').querySelector('.value-label'));
+});
+
+/* ---------------- hex apply pills (Walls / Trim) ---------------- */
+function wireHexPill(inputId, previewId, gridId){
+  const input = document.getElementById(inputId);
+  const preview = document.getElementById(previewId);
+  const grid = document.getElementById(gridId);
+  const btn = document.querySelector(`button[data-target="${gridId.split('-')[0]}"]`);
+  const labelEl = grid.closest('.section').querySelector('.value-label');
+
+  input.addEventListener('input', ()=>{
+    input.value = input.value.replace(/[^0-9a-fA-F]/g,'').toUpperCase();
+  });
+
+  function apply(){
+    const v = input.value;
+    if(!isValidHex(v)){
+      input.style.color = '#ef5b5b';
+      setTimeout(()=>{input.style.color='';}, 700);
+      return;
+    }
+    const hex = '#'+v;
+    preview.style.background = hex;
+    let custom = grid.querySelector('.swatch.custom');
+    if(!custom){
+      custom = document.createElement('div');
+      custom.className = 'swatch custom';
+      grid.prepend(custom);
+    }
+    custom.style.background = hex;
+    custom.dataset.name = 'Custom ' + hex.toUpperCase();
+    grid.querySelectorAll('.swatch').forEach(s=>s.classList.remove('selected'));
+    custom.classList.add('selected');
+    if(labelEl) labelEl.textContent = hex.toUpperCase();
+    input.value = '';
+  }
+  btn.addEventListener('click', apply);
+  input.addEventListener('keydown', e=>{ if(e.key==='Enter') apply(); });
+}
+wireHexPill('walls-hex-input','walls-hex-preview','walls-grid');
+wireHexPill('trim-hex-input','trim-hex-preview','trim-grid');
+
+/* ---------------- palette builder ---------------- */
+const MAX_PALETTE = 12;
+let palette = []; // array of hex strings
+const tray = document.getElementById('palette-tray');
+const addSlot = document.getElementById('add-slot');
+const popover = document.getElementById('add-popover');
+const countLabel = document.getElementById('palette-count');
+const nativeColor = document.getElementById('native-color');
+const paletteHexInput = document.getElementById('palette-hex-input');
+
+function renderPalette(){
+  tray.querySelectorAll('.chip:not(#add-slot)').forEach(c=>c.remove());
+  palette.forEach((hex, i)=>{
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.innerHTML = `
+      <div class="swatch-box" style="background:${hex}">
+        <div class="remove" data-i="${i}">&times;</div>
+      </div>
+      <span class="hex-tag">${hex.toUpperCase()}</span>`;
+    tray.insertBefore(chip, addSlot);
+  });
+  countLabel.textContent = `${palette.length} of ${MAX_PALETTE} colours`;
+  addSlot.style.display = palette.length >= MAX_PALETTE ? 'none' : '';
+}
+renderPalette();
+
+tray.addEventListener('click', e=>{
+  const rm = e.target.closest('.remove');
+  if(rm){ palette.splice(+rm.dataset.i,1); renderPalette(); return; }
+  if(e.target.closest('#add-slot')){ popover.classList.toggle('open'); }
+});
+
+function addToPalette(hex, opts={}){
+  const prefix = opts.toastPrefix ? opts.toastPrefix + ' · ' : '';
+  hex = hex.toLowerCase();
+  if(palette.includes(hex)) { showToast(prefix + 'Already in your palette', hex); return; }
+  if(palette.length >= MAX_PALETTE){ showToast(prefix + 'Palette is full (12 max)', '#14161c'); return; }
+  palette.push(hex);
+  renderPalette();
+  showToast(prefix + 'Added to palette', hex);
+}
+
+function copyToClipboard(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).catch(()=>fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+function fallbackCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta);
+}
+
+nativeColor.addEventListener('input', ()=>{
+  paletteHexInput.value = nativeColor.value.replace('#','').toUpperCase();
+});
+paletteHexInput.addEventListener('input', ()=>{
+  paletteHexInput.value = paletteHexInput.value.replace(/[^0-9a-fA-F]/g,'').toUpperCase();
+});
+document.getElementById('palette-add-btn').addEventListener('click', ()=>{
+  const v = paletteHexInput.value;
+  if(isValidHex(v)){
+    addToPalette('#'+v);
+    paletteHexInput.value='';
+  } else {
+    paletteHexInput.style.color = '#ef5b5b';
+    setTimeout(()=>{paletteHexInput.style.color='';}, 700);
+  }
+});
+paletteHexInput.addEventListener('keydown', e=>{
+  if(e.key==='Enter') document.getElementById('palette-add-btn').click();
+});
+
+/* ---------------- toast ---------------- */
+const toast = document.getElementById('toast');
+const toastDot = document.getElementById('toast-dot');
+const toastText = document.getElementById('toast-text');
+let toastTimer;
+function showToast(text, hex){
+  toastText.textContent = text;
+  toastDot.style.background = hex;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>toast.classList.remove('show'), 1600);
+}
+
+/* ---------------- Variety: build 198 colours in 10 collections ---------------- */
+function nameList(count, adjectives, nouns){
+  const combos = [];
+  for(let a=0; a<adjectives.length; a++){
+    for(let n=0; n<nouns.length; n++){
+      combos.push(adjectives[a] + ' ' + nouns[n]);
+    }
+  }
+  return combos.slice(0, count);
+}
+
+const collections = [
+  { name:"Neutrals", count:24, dot:"#b9bcc4",
+    adjectives:["Soft","Warm","Cool","Muted","Pale","Deep"], nouns:["Grey","Stone","Fog","Linen"],
+    gen:(i,n)=>{ const l = 95 - (i/(n-1))*88; const h = 40; const s = 4; return hslToHex(h,s,l); } },
+  { name:"Monochrome", count:16, dot:"#333",
+    adjectives:["Pure","Deep","Ash","Smoke"], nouns:["Black","Charcoal","Slate","White"],
+    gen:(i,n)=>{ const l = 96 - (i/(n-1))*94; return hslToHex(0,0,l); } },
+  { name:"Earth Tones", count:20, dot:"#a9744f",
+    adjectives:["Warm","Burnt","Dusty","Golden","Rich"], nouns:["Clay","Terracotta","Umber","Sienna"],
+    gen:(i,n)=>{ const h = 22 + (i/(n-1))*30; const s = 38 + (i%3)*10; const l = 62 - (i%4)*10; return hslToHex(h,s,l); } },
+  { name:"Wood & Timber", count:20, dot:"#8a5a34",
+    adjectives:["Weathered","Honeyed","Toasted","Smoked","Natural"], nouns:["Oak","Walnut","Cedar","Teak"],
+    gen:(i,n)=>{ const h = 26 + (i/(n-1))*18; const s = 45 + (i%3)*8; const l = 55 - (i%4)*9; return hslToHex(h,s,l); } },
+  { name:"Water & Sky", count:20, dot:"#4a90c4",
+    adjectives:["Clear","Deep","Misty","Pale","Bright"], nouns:["Sky","Ocean","Lagoon","Horizon"],
+    gen:(i,n)=>{ const h = 188 + (i/(n-1))*48; const s = 55 + (i%3)*10; const l = 68 - (i%4)*11; return hslToHex(h,s,l); } },
+  { name:"Fire & Sunset", count:20, dot:"#e0603f",
+    adjectives:["Blazing","Warm","Molten","Ember","Golden"], nouns:["Sunset","Flame","Coral","Amber"],
+    gen:(i,n)=>{ const h = (i/(n-1))*32; const s = 70 + (i%3)*8; const l = 65 - (i%4)*10; return hslToHex(h,s,l); } },
+  { name:"Foliage & Botanicals", count:20, dot:"#4f9d5e",
+    adjectives:["Fresh","Deep","Sage","Mossy","Verdant"], nouns:["Leaf","Fern","Meadow","Ivy"],
+    gen:(i,n)=>{ const h = 78 + (i/(n-1))*66; const s = 40 + (i%3)*12; const l = 58 - (i%4)*9; return hslToHex(h,s,l); } },
+  { name:"Metals & Minerals", count:18, dot:"#9a9a8c",
+    adjectives:["Brushed","Polished","Antique","Oxidized","Raw"], nouns:["Steel","Bronze","Copper","Mineral"],
+    gen:(i,n)=>{ const h = (i*47) % 360; const s = 12 + (i%3)*6; const l = 70 - (i%5)*11; return hslToHex(h,s,l); } },
+  { name:"Pastels", count:20, dot:"#f2c9d8",
+    adjectives:["Soft","Sweet","Powder","Milky","Whisper"], nouns:["Blush","Petal","Cream","Sky"],
+    gen:(i,n)=>{ const h = (i/(n-1))*340; const s = 55 + (i%2)*10; const l = 86 - (i%3)*6; return hslToHex(h,s,l); } },
+  { name:"Jewel Tones", count:20, dot:"#7c3fae",
+    adjectives:["Royal","Deep","Rich","Midnight","Vivid"], nouns:["Emerald","Sapphire","Amethyst","Ruby"],
+    gen:(i,n)=>{ const h = (i/(n-1))*330; const s = 60 + (i%3)*12; const l = 34 - (i%3)*6; return hslToHex(h,s,clamp(l,18,44)); } },
+];
+
+const totalCount = collections.reduce((a,c)=>a+c.count,0);
+document.getElementById('variety-meta').textContent = `${totalCount} colours across ${collections.length} collections`;
+
+const scroll = document.getElementById('variety-scroll');
+collections.forEach(col=>{
+  const catEl = document.createElement('div');
+  catEl.className = 'cat';
+  catEl.dataset.cat = col.name.toLowerCase();
+
+  const head = document.createElement('div');
+  head.className = 'cat-head';
+  head.innerHTML = `<span class="cat-name"><span class="dot" style="background:${col.dot}"></span>${col.name}</span><span class="cat-count">${col.count}</span>`;
+  catEl.appendChild(head);
+
+  const grid = document.createElement('div');
+  grid.className = 'cat-grid';
+  const names = nameList(col.count, col.adjectives, col.nouns);
+  for(let i=0;i<col.count;i++){
+    const hex = col.gen(i, col.count);
+    const name = names[i] || `${col.name} ${String(i+1).padStart(2,'0')}`;
+    const sw = document.createElement('div');
+    sw.className = 'v-swatch';
+    sw.dataset.hex = hex.toLowerCase();
+    sw.dataset.name = name.toLowerCase();
+    sw.title = hex.toUpperCase();
+    sw.innerHTML = `<div class="box" style="background:${hex}"></div><span class="lbl">${name}</span>`;
+    sw.addEventListener('click', ()=>{
+      sw.querySelector('.box').classList.add('just-added');
+      setTimeout(()=>sw.querySelector('.box').classList.remove('just-added'), 500);
+      copyToClipboard(hex.toUpperCase());
+      addToPalette(hex, { toastPrefix:`Copied ${hex.toUpperCase()}` });
+    });
+    grid.appendChild(sw);
+  }
+  catEl.appendChild(grid);
+  scroll.appendChild(catEl);
+});
+
+/* ---------------- Variety search filter ---------------- */
+document.getElementById('variety-search-input').addEventListener('input', e=>{
+  const q = e.target.value.trim().toLowerCase().replace('#','');
+  let visibleTotal = 0;
+  document.querySelectorAll('.cat').forEach(cat=>{
+    let visibleInCat = 0;
+    cat.querySelectorAll('.v-swatch').forEach(sw=>{
+      const match = !q || sw.dataset.hex.includes(q) || sw.dataset.name.includes(q) || cat.dataset.cat.includes(q);
+      sw.classList.toggle('hidden', !match);
+      if(match) visibleInCat++;
+    });
+    cat.classList.toggle('hidden', visibleInCat===0);
+    visibleTotal += visibleInCat;
+  });
+  document.getElementById('variety-meta').textContent = q ? `${visibleTotal} colours match "${q}"` : `${totalCount} colours across ${collections.length} collections`;
+});
+</script>
+</body>
+</html>
