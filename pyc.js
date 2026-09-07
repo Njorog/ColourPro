@@ -97,7 +97,24 @@ window.selectSwatch = function(el, type, color) {
   render();
  
 };
-
+// stylish text 
+const titleEl = document.querySelector('header.panel-title h1');
+const titleText = titleEl.textContent;
+titleEl.innerHTML = '';
+const letters = [...titleText].filter(c => c !== ' ');
+const perLetter = 0.6;
+const total = letters.length * perLetter;
+let li = 0;
+[...titleText].forEach((ch) => {
+  const span = document.createElement('span');
+  span.textContent = ch === ' ' ? '\u00A0' : ch;
+  if (ch !== ' ') {
+    span.style.animation = `letterScan ${total}s linear infinite`;
+    span.style.animationDelay = (li * perLetter) + 's';
+    li++;
+  }
+  titleEl.appendChild(span);
+}); 
 
 
 

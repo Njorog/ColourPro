@@ -9,93 +9,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
  </head>
  <body>
 
 <div class="wrap">
 <header>
-<div class="brand">Colour<span>.</span> Pro</div>
-<nav class="site-nav">
+<div class="brand-header">Colour<span>.</span> Pro</div>
+<nav>
  <a href="pyc.html">PICK YOUR COLOUR</a>
  <a href="index.html">HOME</a>
  
 </nav>
-
-<button class="hamburger" id="hamburger">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
-
 </header>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- <!--<Header class="header">
-
-  <nav>
-        <div class="flex items-center gap-4">
-                <svg class="h-6 w-6 text-primary" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M44 4H30.6666V17.3334H17.3334V30.6666H4V44H44V4Z" fill="currentColor"></path>
-                </svg>
-                <h1 class="text-xl font-bold tracking-tight">ColourPro</h1>
-            </div>
- 
-<ul class="nav-links" id="navLinks">
-    <li><a href="pyc.html" class="active">PICK YOUR COLOUR</a></li>
-    <li><a href="index.html" > HOME</a></li>
-    
-</ul>
-
-<div class="nav-spacer"></div>
-
-<button class="hamburger" id="hamburger" onclick="toggleMenu()">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
-
-    </nav>
-</Header> -->
-
-<!-- TOP BAR -->
-<header class="topbar">
-  <div class="topbar-actions">
-    <!-- History -->
-    <button class="icon-btn" title="History">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 3"/></svg>
-    </button>
-    <!-- Share -->
-    <button class="icon-btn" title="Share">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-    </button>
-
- <!----   <button class="btn-save">Save</button>
-    <button class="btn-export">Export</button>
-    <div class="avatar">JD</div>. -->
-
-  </div>
-</header>
+</div>
 
 <!-- MAIN -->
 <div class="main">
@@ -134,18 +60,22 @@
   <!-- PANEL -->
   <div class="device" id="device-panel">
      <!-- might need to change this design -->
-      <header class="panel-title">
-        <h1> Customization Panel</h1>
-        <p> Colour customization options</p> 
     
-        <div class="panel-tabs">
-      <button class="ptab active" data-tab="materials">Materials</button>
-      <button class="ptab" data-tab="variety" >Variety</button>
-    </div>
-      </header>
+<header class="panel-title">
+  <h1>Customization Panel</h1>
+
+  <div class="panel-tabs" id="panelTabs">
+    <button class="ptab active" data-tab="materials">Materials</button>
+    <button class="ptab" data-tab="variety">Variety</button>
+    <div class="ptab-indicator" id="ptabIndicator"></div>
+  </div>
+</header>
 
     <!-- Lighting -->
-    <div class="view active" id="materials">
+     <div class="pviews">
+    <div class="ptrack" id="ptrack">
+      <div class="view active" id = "materials">
+
     <div class="section">
       <div class="section-header">
         <span class="section-label">
@@ -298,36 +228,36 @@
       </div>
       <div class="variety-meta" id="variety-meta">198 colours across 10 collections</div>
       <div class="variety-scroll" id="variety-scroll"></div>
+
+<div class="variety-extra">
+  <button class="variety-extra-btn" title="History">
+    <span class="ico-circle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 3"/></svg>
+    </span>
+    History
+  </button>
+  <button class="variety-extra-btn" title="Share">
+    <span class="ico-circle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+    </span>
+    Share
+  </button>
+</div>
+
+
+
+
+
     </div>
   </div>
 
 
-   
+    </div>
 
   </div>
+  </div>
 
-
-   <!---- <button class="light-btn" onclick="toggleAutoRotate(this)">⟳ Auto-Rotate</button> -->
-
-
-
-
-
-     <!-- VARIETY VIEW -->
-      
- 
- 
 <div class="toast" id="toast"><span class="dot" id="toast-dot"></span><span id="toast-text">Added to palette</span></div>
- 
-
-
-
-    <!-- Pro tip --<div class="pro-tip"><div class="pro-tip-label">Pro Tip</div><p>Adjust ambient occlusion settings in the Viewport menu to see more realistic shadows on your selected materials.</p></div>  -->
-
-
-    <!-- Add element -- <button class="add-element-btn"> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Element</button>  -->
-
-   <!-- end of panel -->
 
 <button class="panel-toggle-btn" onclick="togglePanel()" id="panel-toggle">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -336,21 +266,8 @@
     <line x1="3" y1="18" x2="21" y2="18"/>
   </svg>
 </button>
-
+  
 </div> 
-
-<!-- Three.js from CDN -->
-
- <!--<script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.module.js",
-      "three/examples/jsm/loaders/GLTFLoader.js": "https://cdn.jsdelivr.net/npm/three@0.152.2/examples/jsm/loaders/GLTFLoader.js"
-    }
-  }
-</script> -->
-
-
 
 
 <div class="chip-edge"></div>
@@ -396,7 +313,7 @@
         </div>
       </div>
     </div>
-  </div>
+  
 </footer>
 
 
