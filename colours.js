@@ -107,6 +107,11 @@ function wireHexPill(inputId, previewId, swatchId){
     if(labelEl) labelEl.textContent = hex.toUpperCase();
     input.value = '';
     setPanelHeight();
+
+    // apply the colour to the viewport
+    const type = swatchId.split('-')[0]; // 'wall' | 'trim' | 'roof'
+    custom.onclick = () => window.selectSwatch(custom, type, hex);
+    window.selectSwatch(custom, type, hex);
   }
   btn.addEventListener('click', apply);
   input.addEventListener('keydown', e=>{ if(e.key==='Enter') apply(); });
@@ -312,5 +317,3 @@ document.getElementById('variety-search-input').addEventListener('input', e=>{
 
 
 
-
-        
