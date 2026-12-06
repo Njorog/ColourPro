@@ -3,6 +3,7 @@
     <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
 <title> Crown your home</title>
 <link rel="stylesheet" href="pyc.css">
 <link  rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"/>
@@ -29,14 +30,19 @@
   <!-- VIEWPORT -->
   <div class="viewport">
 
-    <!-- Model badge -->
-    <div class="model-badge">
-      <svg class="model-badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      <div>
-        <div class="model-badge-title">Modern Villa</div>
-        <div class="model-badge-sub">Revision 2.4 · Active Elements: 1,420</div>
-      </div>
-    </div>
+    
+
+   <!-- Model badge / house picker -->
+<button class="model-badge" id="house-badge" aria-expanded="false" aria-controls="house-menu">
+  <svg class="model-badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+  <div>
+    <div class="model-badge-title" id="house-title">Country Villa</div>
+    <div class="model-badge-sub" id="house-sub">Revision 2.4 · Active Elements: 1,420</div>
+  </div>
+  <svg class="house-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+</button>
+<div class="house-menu" id="house-menu" role="listbox" aria-label="Choose a house"></div>
+   
 
     <!-- Three.js canvas -->
     <canvas id="three-canvas"></canvas>
@@ -216,9 +222,17 @@
         </div>
         <p class="add-popover-hint">Pick a colour or type a hex code, then tap + to add it to your palette. You can also tap any colour in the Variety tab — its hex code copies to your clipboard and it's added here too.</p>
       </div>
+<button id="applyAllBtn" class="apply-all-btn" onclick="applyToWholeHouse()" disabled>
+  Apply to whole house
+</button>
+
+
     </div>
 
   </div>
+
+  
+
 
       <div class="view" id="variety">
     <div class="variety-wrap">
@@ -271,7 +285,8 @@
 
 
 <div class="chip-edge"></div>
-<footer >
+
+<!--<footer >
 <div class="footer-inner">
   <div class="footer-row">
 
@@ -314,12 +329,23 @@
       </div>
     </div>
   
-</footer>
+</footer> -->
+
+<!-- PANEL TOGGLE BUTTON -->
+<div id="panelHint" class="panel-hint" aria-hidden="true">Click to close the panel</div>
+
+<button id="panelToggle" class="panel-toggle" aria-label="Hide panel" title="Hide panel">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="9 18 15 12 9 6"></polyline>
+  </svg>
+</button>
 
 
 
 <script type="module" src="pyc.js" ></script>
 <script src="navbar.js" defer></script>
+<script src="house-picker.js" defer></script>
 <script src="colours.js" defer></script>
  </body>
 </html>

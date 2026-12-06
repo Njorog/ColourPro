@@ -10,30 +10,54 @@ function loadImage(src) {
     img.src = src;
   });
 }
-//LOAD RENDERS
-const [beauty, wallMask, trimMask, doorMask] = await Promise.all([
-  loadImage('2d/image-side.png'),
-  loadImage('2d/first-floor-side.png'),
-  loadImage('2d/slab-side.png'),
-  loadImage('2d/lw-wall-side.png'),
-]);
 
-W = beauty.width;
-H = beauty.height;
-canvas.width = W;
-canvas.height = H;
+// LOAD RENDERS
+// ── HOUSES ──
+// One entry per house. Keys must match the ids in house-picker.js.
+// Part names (upper, lower, ...) must match the keys used in chosenColor.
+const houses = {
+  'Country-villa': {
+    beauty: '2d/night.png',
+    masks: {
+      upper: ['2d/upper.png'],
+      lower: ['2d/lowerr.png',],
+    },
+  },
+  'Modern-Villa': {                       // put your earlier house's files here
+    beauty: '2d/whole-house.png',
+    masks: {
+      upper: ['2d/first-floor0052.png'],
+      lower: ['2d/slab0052.png'],
+    },
+  },
+};
 
-const masks = { wall: wallMask, trim: trimMask, door: doorMask };
-const chosenColor = {wall:null, trim:null, door:null};
+let beauty;
+let masks = {};
+const chosenColor = { upper: null, lower: null };
+let lastColor= null;
 
-
-//COMPOSITING
+// Offscreen buffer used for painting (resized per house)
 const buffer = document.createElement('canvas');
-buffer.width = W;
-buffer.height = H;
 const bctx = buffer.getContext('2d');
 
-function paintSurface(color,mask){
+// Turn black/white masks into masks with alpha (white = painted area)
+function maskToAlpha(img) {
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  x.drawImage(img, 0, 0, W, H);
+  const d = x.getImageData(0, 0, W, H);
+  for (let i = 0; i < d.data.length; i += 4) {
+    d.data[i + 3] = d.data[i];                  // brightness becomes alpha
+    d.data[i] = d.data[i + 1] = d.data[i + 2] = 255;
+  }
+  x.putImageData(d, 0, 0);
+  return c;
+}
+
+// COMPOSITING
+function paintSurface(color, mask) {
   if (!color || !mask) return;
   bctx.clearRect(0, 0, W, H);
   bctx.globalCompositeOperation = 'source-over';
@@ -44,60 +68,102 @@ function paintSurface(color,mask){
   ctx.globalCompositeOperation = 'multiply';
   ctx.drawImage(buffer, 0, 0, W, H);
   ctx.globalCompositeOperation = 'source-over';
-
 }
 
 function render() {
+  if (!beauty) return;
   ctx.clearRect(0, 0, W, H);
   ctx.drawImage(beauty, 0, 0, W, H);
-  paintSurface(chosenColor.wall, masks.wall);
-  paintSurface(chosenColor.trim, masks.trim);
-  paintSurface(chosenColor.door, masks.door);
+  for (const part in masks) {
+    masks[part].forEach(m => paintSurface(chosenColor[part], m));
+  }
 }
-render();
 
+// LOAD A HOUSE
+let loadToken = 0;   // stops a slow load overwriting a newer click
+async function loadHouse(id) {
+  const cfg = houses[id];
+  if (!cfg) return;
+  const token = ++loadToken;
+  canvas.style.transition = 'opacity .2s';
+  canvas.style.opacity = '0.4';
 
-//RESIZE
-function onResize(){}
+  try {
+    const newBeauty = await loadImage(cfg.beauty);
+    const parts = Object.keys(cfg.masks);
+    const loaded = await Promise.all(
+      parts.map(p => Promise.all(cfg.masks[p].map(loadImage)))
+    );
+    if (token !== loadToken) return;            // a newer click won
+
+    beauty = newBeauty;
+    W = beauty.width;
+    H = beauty.height;
+    canvas.width = W;  canvas.height = H;
+    buffer.width = W;  buffer.height = H;
+
+    masks = {};
+    parts.forEach((p, i) => { masks[p] = loaded[i].map(maskToAlpha); });
+    render();
+  } catch (err) {
+    console.error(err);
+  } finally {
+    if (token === loadToken) canvas.style.opacity = '1';
+  }
+}
+
+document.addEventListener('house-change', e => loadHouse(e.detail.id));
+await loadHouse('Country-villa'); // draw the house on load
+
+// RESIZE
+function onResize() {}
 document.addEventListener('fullscreenchange', onResize);
 
-
-
 // ── PANEL ──
-window.togglePanel = function() {
+window.togglePanel = function () {
   document.getElementById('device-panel').classList.toggle('open');
 };
 
-window.switchTab = function(el) {
+window.switchTab = function (el) {
   document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
   el.classList.add('active');
 };
 
-window.setLight = function(mode, btn) {
+// Lighting: simple 2D version (old Three.js code removed, it caused errors)
+window.setLight = function (mode, btn) {
   document.querySelectorAll('.light-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  const configs = {
-    daylight: { bg: 0xf0f0f2, fog: 0xf0f0f2, sunColor: 0xfff5e0, sunInt: 1.3, ambInt: 0.55 },
-    golden:   { bg: 0xf5e9d0, fog: 0xf5e9d0, sunColor: 0xffaa44, sunInt: 1.6, ambInt: 0.35 },
-    night:    { bg: 0x0f1117, fog: 0x0f1117, sunColor: 0x4466bb, sunInt: 0.3, ambInt: 0.15 },
+  const filters = {
+    daylight: 'none',
+    golden: 'sepia(0.35) saturate(1.2) brightness(1.03)',
+    night: 'brightness(0.45) saturate(0.8) hue-rotate(190deg)',
   };
-  const c = configs[mode];
-  scene.background = new THREE.Color(c.bg);
-  scene.fog.color.set(c.fog);
-  sun.color.set(c.sunColor);
-  sun.intensity = c.sunInt;
-  ambient.intensity = c.ambInt;
+  canvas.style.filter = filters[mode] || 'none';
 };
 
-window.selectSwatch = function(el, type, color) {
-  const containerId = type + '-swatches';
-  document.querySelectorAll('#' + containerId + ' .swatch').forEach(s => s.classList.remove('active'));
-  el.classList.add('active');
-  chosenColor[type] = color;
-  render();
- 
+// Maps whatever name your swatches send to the chosenColor keys
+const typeMap = {
+  upper: 'upper',
+  lower: 'lower',
+  wall: 'upper',
+  trim: 'lower',
+  door: 'lower',
 };
-// stylish text 
+
+window.selectSwatch = function (el, type, color) {
+  document.querySelectorAll('#' + type + '-swatches .swatch').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  if (type === 'all') {
+    chosenColor.upper = color;
+    chosenColor.lower = color;
+  } else {
+    chosenColor[typeMap[type] || type] = color;
+  }
+  window.setLastColour(color);
+  render();
+};
+
+// stylish text
 const titleEl = document.querySelector('header.panel-title h1');
 const titleText = titleEl.textContent;
 titleEl.innerHTML = '';
@@ -114,7 +180,59 @@ let li = 0;
     li++;
   }
   titleEl.appendChild(span);
-}); 
+});
+
+// appliable to whole site
+window.setLastColour = function (color) {
+  lastColor = color;
+  const btn = document.getElementById('applyAllBtn');
+  if (btn) {
+    btn.disabled = false;
+    btn.style.setProperty('--chosen', color);
+  }
+};
+
+window.applyToWholeHouse = function () {
+  if (!lastColor) return;
+  for (const part in masks) chosenColor[part] = lastColor;
+  render();
+};
+
+
+//button to toggle the panel
+const panelToggle = document.getElementById('panelToggle');
+const panelHint = document.getElementById('panelHint');
+
+function showHint(text) {
+  panelHint.textContent = text;
+  panelHint.classList.remove('show');
+  void panelHint.offsetWidth;          // restarts the animation
+  panelHint.classList.add('show');
+}
+
+function setFocusMode(on) {
+  document.body.classList.toggle('focus-mode', on);
+  const label = on ? 'Show panel' : 'Hide panel';
+  panelToggle.setAttribute('aria-label', label);
+  panelToggle.title = label;
+
+  if (on) {
+    panelHint.classList.remove('show');
+  } else {
+    showHint('Click to close the panel');
+  }
+  setTimeout(() => window.dispatchEvent(new Event('resize')), 50);
+}
+
+panelToggle.addEventListener('click', () => {
+  setFocusMode(!document.body.classList.contains('focus-mode'));
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') setFocusMode(false);
+});
+
+window.addEventListener('load', () => showHint('Click to close the panel'));
 
 
 
@@ -125,6 +243,33 @@ let li = 0;
 
 
 
+
+
+
+/*
+const masks = { wall: wallMask, 
+  trim: trimMask, 
+  door: doorMask };
+const chosenColor = {wall:null, trim:null, door:null};
+
+unction render() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(beauty, 0, 0, W, H);
+  paintSurface(chosenColor.wall, masks.wall);
+  paintSurface(chosenColor.trim, masks.trim);
+  paintSurface(chosenColor.door, masks.door);
+}
+render();
+
+window.selectSwatch = function(el, type, color) {
+  const containerId = type + '-swatches';
+  document.querySelectorAll('#' + containerId + ' .swatch').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  chosenColor[type] = color;
+  render();
+
+
+*/
 
 
 

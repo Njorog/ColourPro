@@ -61,7 +61,7 @@
 
    
 @keyframes letterScan {
-  0%, 88%, 100% { color: #14161C; text-shadow: none; }
+  0%, 88%, 100% { color: var(--ink); text-shadow: none; }
   94% { color: #9B8CFF; text-shadow: 0 0 12px rgba(155,140,255,0.7); }
 }
    
@@ -78,7 +78,7 @@
   }
   header.panel-title h1 span{
     display:inline-block;
-    color:#14161C;
+    color: var(--ink);
   }
 
 
@@ -183,6 +183,7 @@
     aspect-ratio: unset;
     min-height: 0;
     height: auto;
+    position: relative;
   }
 
   .wrap header{
@@ -445,37 +446,49 @@ header.panel-title h1,
   }
 
   /* ── VIEWPORT ── */
-  .viewport {
-    flex: 1;
-    min-width: 0;
-    background: #f0f0f2;
-    position: relative;
-    overflow: hidden;
-    aspect-ratio: 16/9;
-  }
+  .viewport { flex: 1; min-width: 0; background: #f0f0f2;position: relative; overflow: hidden; aspect-ratio: 16/9;}
 
   /* model info badge */
-  .model-badge {
-    position: absolute;
-    top: 20px;
-    left: 20px;
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: 10px 14px;
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    z-index: 5;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-  }
-  .model-badge-icon {
-    width: 22px; height: 22px;
-    color: var(--text-muted);
-    margin-top: 1px;
-  }
-  .model-badge-title { font-size: 14px; font-weight: 600; }
-  .model-badge-sub { font-size: 11px; color: var(--text-muted); }
+ button.model-badge{border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.house-chev{margin-left:8px;transition:transform .2s}
+
+.model-badge{
+  position:absolute; top:20px; left:20px; z-index:10;
+  display:flex; align-items:center; gap:12px;
+  max-width:calc(100% - 40px);
+  padding:12px 14px;
+  background:var(--panel-bg); color:var(--text-primary);
+  border:0; border-radius:14px;
+  box-shadow:0 6px 24px rgba(0,0,0,.14);
+  font:inherit; text-align:left; cursor:pointer;
+}
+.model-badge-icon{width:28px; height:28px; flex:none}
+.model-badge-title{font-size:17px; font-weight:600}
+.model-badge-sub{font-size:13px; color:var(--text-muted)}
+
+.house-menu{
+  position:absolute; z-index:20;
+  width:min(380px, calc(100% - 40px));
+  max-height:min(55vh, 420px); overflow-y:auto;
+  padding:8px; display:flex; flex-direction:column; gap:6px;
+  background:var(--panel-bg); border:1px solid var(--border);
+  border-radius:var(--radius-md); box-shadow:0 6px 24px rgba(0,0,0,.14);
+  font-family:var(--font);
+  opacity:0; transform:translateY(-6px); pointer-events:none; transition:.2s;
+}
+.house-menu.open{opacity:1; transform:none; pointer-events:auto}
+
+.house-item{
+  display:flex; align-items:center; gap:12px; width:100%; padding:6px;
+  border:2px solid transparent; border-radius:var(--radius-md);
+  background:none; font:inherit; color:var(--text-primary);
+  text-align:left; cursor:pointer;
+}
+.house-item:hover{background:var(--card)}
+.house-item.active{border-color:var(--accent); background:var(--accent-soft)}
+.house-item img{width:96px; height:64px; object-fit:cover; border-radius:var(--radius-sm); flex:none}
+.house-item b{display:block; font-size:14px}
+.house-item span{font-size:12px; color:var(--text-muted)}
 
   /* canvas fills viewport */
   #three-canvas {
@@ -522,7 +535,96 @@ header.panel-title h1,
     z-index: 5;
   }
 
- 
+  /* close to toggle full screen button */
+
+/* ---- panel toggle button ---- */
+.panel-toggle {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 100;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: #fff;
+  color: #111;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.panel-toggle svg { transition: transform 0.3s ease; }
+
+body.focus-mode .panel-toggle svg {
+  transform: rotate(180deg);
+  animation: iconColours 4s linear infinite;
+}
+
+@keyframes iconColours {
+  0%   { color: #2563eb; }
+  25%  { color: #7c3aed; }
+  50%  { color: #db2777; }
+  75%  { color: #ea580c; }
+  100% { color: #2563eb; }
+}
+
+/* ---- hint (plain box, words change colour) ---- */
+.panel-hint {
+  position: fixed;
+  top: 64px;
+  right: 16px;
+  z-index: 100;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #2563eb;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.panel-hint.show { animation: hintLife 3s ease forwards; }
+
+@keyframes hintLife {
+  0%   { opacity: 0; transform: translateY(-6px); color: #2563eb; }
+  10%  { opacity: 1; transform: translateY(0); }
+  35%  { color: #7c3aed; }
+  65%  { color: #db2777; }
+  90%  { opacity: 1; color: #ea580c; }
+  100% { opacity: 0; color: #ea580c; }
+}
+
+/* ---- focus mode (desktop only) ---- */
+@media (min-width: 769px) {
+  .device { transition: opacity 0.3s ease, transform 0.3s ease; }
+
+  body.focus-mode .device {
+    opacity: 0;
+    transform: translateX(40px);
+    pointer-events: none;
+  }
+
+  body.focus-mode .viewport {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    width: 100vw;
+    height: 100vh;
+    aspect-ratio: auto;
+  }
+}
+
+/* phones already have your round menu button, so hide this one there */
+@media (max-width: 768px) {
+  .panel-toggle, .panel-hint { display: none; }
+}
+
+
 
 
   /* sections */
@@ -1261,3 +1363,106 @@ color: #fff;
     .footer-inner{ flex-direction:column; align-items:flex-start; }
     nav{ gap:20px; }
   }
+
+
+  /* -- Apply to all colours-- */
+.apply-all-btn {
+  --chosen: #d4d4d8;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;          /* only as wide as its content */
+  margin: 10px 0 10px auto;    /* auto left margin pushes it to the right */
+  padding: 5px 11px 5px 7px;
+  border: 1px solid #e4e4e7;
+  border-radius: 999px;
+  background: #fff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.chip-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--chosen);
+  box-shadow: 0 0 0 1px #fff, 0 0 0 2px rgba(0, 0, 0, 0.18);
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.apply-all-btn:hover:not(:disabled) {
+  background: #fff;
+  color: #18181b;
+  border-color: var(--chosen);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--chosen) 28%, transparent),
+              0 6px 14px -6px var(--chosen);
+}
+.apply-all-btn:hover:not(:disabled) .chip-dot { transform: scale(1.25)rotate(8deg); }
+.apply-all-btn:active:not(:disabled) { transform: scale(0.97); }
+
+.apply-all-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.apply-all-btn:disabled .chip-dot {
+  background: repeating-linear-gradient(45deg, #d4d4d8 0 3px, #a1a1aa 3px 6px);
+}
+
+
+
+@media (prefers-color-scheme: dark) {
+
+  /* light, dark theme */
+  .wrap,
+  .device {
+    --bg: #111115;
+    --panel: #1a1a20;
+    --card: #24242c;
+    --hair: #33333d;
+    --border: #33333d;
+    --ink: #f2f2f5;
+    --ink-soft: #b4b4c0;
+    --muted: #9a9aa8;
+    --text-primary: #f2f2f5;
+    --text-muted: #9a9aa8;
+    --accent-soft: #2f2a55;
+    --btn-dark: #f2f2f5;
+  }
+
+  .wrap { background: var(--bg); color: var(--text-primary); }
+  .device { color: var(--text-primary); }
+   .main { background: #111115; }
+
+  /* panel pieces that use typed-in colours */
+  .device h1,
+  .device header.panel-title h1 span,
+  .device .ptab.active { color: var(--ink); }
+
+  .device .light-btn { background: var(--card); }
+  .device .light-btn:hover { background: #30303a; }
+  .device .light-btn.active,
+  .device .hex-pill button { color: #111115; }
+
+  .device .hex-pill:focus-within { background: var(--panel); }
+  .device .hex-pill input::placeholder { color: #6f7280; }
+  .device .chip .remove { background: var(--card); }
+
+  .device .apply-all-btn {
+    background: var(--card);
+    color: var(--ink);
+    border-color: var(--hair);
+  }
+  .device .apply-all-btn:hover:not(:disabled) {
+    background: var(--card);
+    color: var(--ink);
+  }
+}
+
+/* phone version of the panel is see-through white, so darken it too */
+@media (prefers-color-scheme: dark) and (max-width: 768px) {
+  .device { background: rgba(26, 26, 32, 0.65); }
+}
